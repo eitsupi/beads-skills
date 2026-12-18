@@ -37,7 +37,7 @@ briefly explain why without pasting the answer into chat.
 3. Create a fresh temporary directory outside version control. Make sure both
    agents can access it, especially across containers. In `request.md`, specify
    the goal, scope, allowed changes, evidence needed, and output path. For
-   advice or review, allow writes only to `result.md`.
+   advice or review, do not modify project files unless explicitly authorized.
 
 ### Send and collect
 
