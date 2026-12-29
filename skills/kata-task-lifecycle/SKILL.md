@@ -80,6 +80,9 @@ prove that the work is yours. Ask the user if it is still unclear.
 
 ## Record
 
+Before your first commit, find out whether the repository runs
+[automatic commit reviews](#check-automatic-commit-reviews).
+
 Comment when you learn something a later session needs: findings and their
 evidence, decisions, checks and their results, and changes made in review.
 
@@ -105,6 +108,34 @@ daemon when it runs as a single plain command, so a heredoc, a pipe, or `&&`
 can make it fail. If the sandbox still blocks the daemon, follow the
 environment's approval process. For any other error, find the cause before
 retrying.
+
+## Check automatic commit reviews
+
+If the repository reviews each commit automatically, keep the full SHA of every
+commit you make, including fixes. Check the project's instructions and Git
+hooks to find out. A `.roborev.toml` file suggests that it uses roborev.
+
+When you commit, run `git commit` as a single plain command, with a long
+message in a file (`git commit -F FILE`). In some agent sandboxes, `&&`, a pipe,
+or a heredoc keeps the commit hook from reaching the review daemon. Read the
+commit output for a message that the review was not queued.
+
+Look through your available skills for one that handles the review tool, such
+as `triage-roborev-review` for roborev, and follow it. If there is none, use
+the tool directly. For roborev, run `roborev job wait --all SHA` for each
+commit and read the output: a missing job or a job error exits with the same
+code as a failed review.
+
+Without such a skill, queue a missing roborev review yourself only if the commit
+output says that an error kept it from being queued, and a wait that reached the
+daemon found no job for that SHA. Run `roborev review SHA` once, outside the
+sandbox if necessary, then wait for the result. Do not queue a commit that
+roborev skipped on purpose. If queueing fails, treat the result as unavailable.
+
+You may push or open a PR while reviews are running. Before you report the work
+as complete, close the issue, hand it off, or end the session, get every result
+and handle each finding. If a result is unavailable or a finding is unresolved,
+leave the issue open and record the commits, what you checked, and what remains.
 
 ## Open a pull request
 
@@ -134,6 +165,8 @@ merging).
 
 For a stacked PR, merging into the branch below it is not enough.
 
+Before closing, [check automatic commit reviews](#check-automatic-commit-reviews).
+
 ```bash
 kata meta set REF work.pr_state merged
 kata close REF --done --message "Fixed duplicate submissions; the regression test passes." --pr URL
@@ -149,7 +182,8 @@ kata close REF --done --message "Fixed duplicate submissions; the regression tes
 
 ## Pause or hand off
 
-Leave the issue open. Comment with the current state, the decisions made, the
+[Check automatic commit reviews](#check-automatic-commit-reviews), and leave
+the issue open. Comment with the current state, the decisions made, the
 next step, and what must be true to close it.
 
 Keep the owner while a PR is open. Otherwise, if the work is stopping, confirm
