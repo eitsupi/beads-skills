@@ -205,5 +205,12 @@ A plain `kata unassign` also removes another owner's assignment.
 
 ## Delegate
 
-The delegating agent handles the issue, pushes, and PRs. Tell the other agent
-not to change them, and verify its result before recording it.
+By default, the delegating agent handles the issue, pushes, and PRs. Tell the
+other agent not to change them, and verify its result before recording it.
+
+If the user gives another agent responsibility for a piece of work, let that
+agent find or create the issue, claim it, and keep it up to date. Do not update
+the issue while that agent is responsible for it. Agree on who handles any push
+or PR, and verify the result before relying on it. Being responsible for the
+work does not by itself authorize anyone to push, open or merge a PR, or close
+the issue.

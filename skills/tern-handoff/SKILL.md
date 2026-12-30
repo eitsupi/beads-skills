@@ -1,17 +1,18 @@
 ---
 name: tern-handoff
 description: >-
-  Exchange requests and results through temporary files with a running agent
-  the user designated in Tern. Use only when sending, answering, or collecting
-  a specific request. Skip setup, role assignment, and solo work.
+  Exchange requests and results through temporary files with an agent already
+  running in Tern. Use only when sending, answering, or collecting a specific
+  request. Skip setup, role assignment, and solo work.
 license: MIT
 ---
 
 # tern-handoff
 
-Follow the user's division of work for this task. Use only the running agents
-they designated. Never launch another agent, choose a substitute, or delegate
-beyond the assigned scope.
+Follow the user's division of work for this task. Use only an agent the user
+designated, or one you already started with the user's permission to choose and
+start agents for this work. Do not launch an agent as part of the handoff,
+choose a substitute, or delegate beyond the assigned scope.
 
 **Ask for file output in the first message.** Write full answers directly to
 the agreed file so neither agent has to recover them from terminal history.
@@ -31,7 +32,8 @@ briefly explain why without pasting the answer into chat.
 1. Confirm that `TERN_PANE` is set before controlling Tern. Otherwise, stop the
    handoff. Your own block is `$TERN_PANE`; never send to it. Check
    `tern COMMAND --help` for the installed CLI's arguments.
-2. Locate the designated agent with `tern ls`. Confirm the program with
+2. Locate the agent with `tern ls`. If you started it, check the block ID
+   against the launch output when available. Confirm the program with
    `tern process BLOCK`, and check the tab and working directory. Use the
    numeric block ID from then on, because titles change. If the target is
    missing or ambiguous, ask the user before sending.
