@@ -62,11 +62,12 @@ capture covers only the conversation, not the input box or overlays, so it
 cannot rule out an unsent draft or an open prompt. If there may be one, ask the
 user before sending.
 
-Send the message with [scripts/handoff.sh](scripts/handoff.sh), in the
-background when supported. Give its absolute path, based on the directory of
-this file. It checks that the agent is idle, sends, then waits up to 600 seconds
-for the turn to end. Someone else using the block at that moment can still
-collide with the message, so do not send while the block is in use.
+Run [scripts/handoff.sh](scripts/handoff.sh) by its absolute path. For both
+`send` and `wait`, run in the background only if the environment supports it
+and you can tell when the script finishes. Otherwise run it in the foreground
+with its default 600-second timeout. The script checks for an idle agent
+before sending, but another user can still interrupt. Do not send while the
+block is in use.
 Keep the message on one line and include the output instructions. Optionally
 pass `--result` with a fresh path (missing or an empty regular file, no
 symlinks). Use actual absolute paths.
@@ -80,7 +81,8 @@ Wait quietly. Do not poll the screen or diffs, or narrate progress.
 - `idle`: capture once to check the reply.
 - `no_result`: the turn ended without a nonempty regular file. Capture once
   to check why. Do not loop on `wait` while idle. If background work is
-  pending, wait for a signal that the agent has resumed.
+  pending, wait only if you can receive a notification when the agent resumes.
+  Without that option, report the result as unconfirmed and stop.
 - `waiting_input`: leave the prompt to the user, then resume waiting.
 - `timeout`: check once. If still working, extend the wait once. If it times
   out again or appears stuck, ask the user to check the block.
