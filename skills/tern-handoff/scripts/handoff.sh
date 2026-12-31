@@ -3,8 +3,11 @@
 # only wait. Prints one word: the state or event that ended the wait, or why
 # nothing was sent.
 #
-# usage: handoff.sh send BLOCK MESSAGE [SECONDS]
-#        handoff.sh wait BLOCK [SECONDS]
+# With --result, idle requires a nonempty regular file. Otherwise report
+# no_result. Send accepts only a missing path or an empty regular file.
+#
+# usage: handoff.sh send [--result FILE] BLOCK MESSAGE [SECONDS]
+#        handoff.sh wait [--result FILE] BLOCK [SECONDS]
 set -u
 
 usage() {
@@ -12,7 +15,13 @@ usage() {
   exit 2
 }
 
-mode=${1-} block=${2-} message=
+mode=${1-} result= message=
+if [[ ${2-} == --result ]]; then
+  result=${3-}
+  [[ -n $result ]] || usage
+  set -- "$mode" "${@:4}"
+fi
+block=${2-}
 id='^[1-9][0-9]*$'
 [[ $block =~ $id ]] || usage
 case $mode in
@@ -21,11 +30,20 @@ case $mode in
   *) usage ;;
 esac
 
-finish() { echo "$1"; exit "$2"; }
+finish() {
+  if [[ $1 == idle && -n $result && ( ! -f $result || ! -s $result || -L $result ) ]]; then
+    set -- no_result 1
+  fi
+  echo "$1"
+  exit "$2"
+}
 
 if [[ $mode == send ]]; then
   [[ ${TERN_PANE-} =~ $id ]] || finish not_sent:own_block_unknown 1
   [[ $block != "$TERN_PANE" ]] || finish not_sent:own_block 1
+  if [[ -L $result || ( -e $result && ( ! -f $result || -s $result ) ) ]]; then
+    finish not_sent:result_exists 1
+  fi
   tern inspect --json | jq -e --argjson b "$block" 'any(.panes[];
     .pane == $b and has("exited") and .exited == null and .working == false)' \
     >/dev/null || finish not_sent:unavailable 1

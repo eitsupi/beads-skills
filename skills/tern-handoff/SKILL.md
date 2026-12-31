@@ -66,30 +66,32 @@ Send the message with [scripts/handoff.sh](scripts/handoff.sh), in the
 background when supported. Give its absolute path, based on the directory of
 this file. It checks that the agent is idle, sends, then waits up to 600 seconds
 for the turn to end. Someone else using the block at that moment can still
-collide with the message, so do not send while the block is in use. Keep the message on a single line, and include
-the output instructions even if the recipient has this skill. Use the actual
-absolute path in place of the example below.
+collide with the message, so do not send while the block is in use.
+Keep the message on one line and include the output instructions. Optionally
+pass `--result` with a fresh path (missing or an empty regular file, no
+symlinks). Use actual absolute paths.
 
 ```bash
-bash /path/to/tern-handoff/scripts/handoff.sh send BLOCK 'Read `/shared/path/request.md`. Write your full answer directly to `result.md` in the same directory. Reply only with its absolute path when finished. If you cannot read or write the files, briefly explain why.'
+bash /path/to/tern-handoff/scripts/handoff.sh send --result /shared/path/result.md BLOCK 'Read `/shared/path/request.md`. Write your full answer directly to `result.md` in the same directory. Reply only with its absolute path when finished. If you cannot read or write the files, briefly explain why.'
 ```
 
-Act on the word it prints:
+Wait quietly. Do not poll the screen or diffs, or narrate progress.
 
-- `idle`: the turn ended, successfully or not. Capture and look for the reply.
-- `waiting_input`: the agent needs an answer or approval. Leave it to the user,
-  then wait again.
-- `timeout`: capture to see what the agent is doing, and wait again if it is
-  still working. Some prompts are not reported as `waiting_input`, so if it
-  seems stuck, ask the user to look at the block.
+- `idle`: capture once to check the reply.
+- `no_result`: the turn ended without a nonempty regular file. Capture once
+  to check why. Do not loop on `wait` while idle. If background work is
+  pending, wait for a signal that the agent has resumed.
+- `waiting_input`: leave the prompt to the user, then resume waiting.
+- `timeout`: check once. If still working, extend the wait once. If it times
+  out again or appears stuck, ask the user to check the block.
 - `not_sent:*`: nothing was sent. Resolve the reason before trying again.
 - `paste_failed` or `enter_failed`: the message may be in the input box. Ask
   the user to look at the block.
 - `pane_*`: the block exited, closed, or was put to sleep. Tell the user.
 
-Once anything may have been sent, never send it again. To keep waiting, run
-the same script with `wait BLOCK`, which returns at once if the agent is no
-longer working.
+Once anything may have been sent, never send it again. To keep waiting, run the
+same script with `wait BLOCK` or `wait --result /shared/path/result.md BLOCK`
+using the same path as for `send`.
 
 The handoff is complete only when the recipient has replied with the path and
 you have read `result.md` and verified the relevant evidence or changes. An
