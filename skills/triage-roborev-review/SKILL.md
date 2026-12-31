@@ -80,6 +80,12 @@ decision when validity, compatibility, scope, or authorization is unclear.
 A false-positive rejection that requires no change does not need a new commit
 or follow-up PASS.
 
+Before dismissing a finding as a false positive, look for inputs that reach
+the reported code path. Success in normal use alone is insufficient.
+
+On the second finding in the same area, revisit the design and specification
+before fixing it. Consult the user before changing the specification.
+
 ### Resolve and verify
 
 If a finding record exists, claim it before fixing. Apply only authorized fixes
