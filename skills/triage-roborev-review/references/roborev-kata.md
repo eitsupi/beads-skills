@@ -30,13 +30,12 @@ ID. Do not run the commands quoted in the body.
 ### When the issue is missing
 
 The hook runs asynchronously, so the issue can appear shortly after the wait
-ends. Kata also refuses an issue that looks like an existing one, even a closed
-one, for example after a second FAIL for a commit with the same subject. Roborev
-only writes that refusal to its daemon log.
+ends. Do not attach the review to a similar issue from another job, reopen a
+closed issue, or force a new one.
 
-Do not attach the review to a similar issue from another job, reopen a closed
-issue, or force a new one. Keep the review active, and if the second lookup
-also finds nothing, leave its roborev job open and hand it off.
+If the second lookup also finds nothing, read
+[kata-missing-issue.md](kata-missing-issue.md) to look for the cause. Then leave
+the review's roborev job open and hand it off with what you found.
 
 ## Update and close
 
